@@ -6,22 +6,56 @@ import {
   createComment,
   updateComment,
   deleteComment,
+  fetchCommentsById,
+  fetchgetcomments
 } from "../services/commentsApi";
 
-// ======================= Fetch Comments ======================= //
-export const useFetchComments = () => {
+// ======================= Fetch all Comments ======================= //
+
+export const useFetchComments = (page: number, limit: number) => {
   return useQuery({
-    queryKey: ["comments"],
-    queryFn: fetchComments,
+    queryKey: ["comments", page, limit],
+    queryFn: () => fetchComments(page, limit),
   });
 };
+
+
+// ======================= Fetch single Comment ======================= //
+
+
+export const useFetchCommentById = (id: string) => {
+
+  return useQuery({
+    queryKey: ["comment", id],
+    queryFn: () => fetchCommentsById(id),
+    retry: 0,
+    select: (data) => data || [], 
+  });
+};
+
+
+//fetch by id 
+export const useFetchgetcomments = (id: string, enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ["comment", id],
+    queryFn: () => fetchgetcomments(id),
+    retry: 0,
+    enabled,
+    select: (data) => data.comments || [], // return only comments array
+  });
+};
+
+
+
+
 
 // ======================= Create Comment ======================= //
 export const useCreateComment = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: createComment,
+    mutationFn: ({ id, data }: { id: string; data: { comment: string; name: string; email: string } }) =>
+      createComment(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["comments"] });
       toast.success("Comment created successfully");
@@ -37,7 +71,7 @@ export const useUpdateComment = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { content: string; author?: string } }) =>
+    mutationFn: ({ id, data }: { id: string; data: { content: string; author?: string, approved: boolean } }) =>
       updateComment(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["comments"] });
@@ -60,7 +94,6 @@ export const useDeleteComment = () => {
       toast.success("Comment deleted successfully");
     },
     onError: (err: any) => {
-      console.error(err);
       toast.error(err?.response?.data?.message || "Failed to delete comment");
     },
   });

@@ -1,36 +1,24 @@
 "use client";
 import React from "react";
-import NewsCard from "./NewsCard";
-import AuthorCard from "./AuthorCard";
-import SearchBox from "./SearchBox";
-import RecentPosts from "./RecentPosts";
-import Categories from "./Categories";
-import PopularTags from "./PopularTags";
-import { newsCards } from "@/src/staticResource";
-
+import NewsGrid from "./NewsGrid";
+import SideAllCom from "./AllSideComponent";
 const LatestNews = () => {
+  
+  
   return (
-    <div className="bg-[#f3f4f6] font-sans antialiased text-[#667471]">
-      <section className="py-20 px-4">
-        <div className="container mx-auto grid grid-cols-1 lg:grid-cols-3 gap-12">
-          {/* Left: News Cards */}
-          <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8">
-            {newsCards.map((card, i) => (
-              <NewsCard key={i} {...card} />
-            ))}
-          </div>
-
-          {/* Right: Sidebar */}
-          <div className="lg:col-span-1 space-y-8 mx-auto w-full max-w-sm">
-            <AuthorCard />
-            <SearchBox />
-            <RecentPosts />
-            <Categories />
-            <PopularTags />
+    <div className="container mt-0 max-[719px]:mt-20 md:p-15 lg:p-20 p-2 sm:p-4 mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-1 md:gap-6">
+        <div className="col-span-2">
+          <div className="grid grid-cols-1 lg:grid-cols-2  gap-8">
+            <NewsGrid />
           </div>
         </div>
-      </section>
+        <div className="xl:col-span-1  lg:col-span-2 md:col-span-2 col-span-1 w-full  p-1 mt-5 md:mt-0 flex items-center justify-center ">
+          <SideAllCom />
+        </div>
+      </div>
     </div>
+
   );
 };
 

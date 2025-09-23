@@ -5,10 +5,10 @@ import { createCategory, deleteCategory, fetchCategory, updateCategory } from ".
 
 
 // ======================= Fetch Categories ======================= //
-export const useFetchCategory = () => {
+export const useFetchCategory = (page: number, limit: number) => {
   return useQuery({
-    queryKey: ["categories"],
-    queryFn: fetchCategory,
+    queryKey: ["categories",page, limit],
+    queryFn: ()=> fetchCategory(page, limit),
   });
 };
 
@@ -57,7 +57,6 @@ export const useDeleteCategory = () => {
       toast.success("Category deleted successfully");
     },
     onError: (err: any) => {
-      console.log(err)
       toast.error(err?.response.data.message || "Failed to delete category");
     },
   });

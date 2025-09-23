@@ -1,51 +1,54 @@
 'use client'
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useRef } from "react";
 import Breadcrumb from "../Breadcrumb";
-import { Blog, BlogSearchOptions } from "../Data/staticData";
+import { BlogSearchOptions } from "../Data/staticData";
 import DataTableWrapper from "../Common/DataTableWrapper";
 import CustomInput from "../Common/CustomInput";
 import Dropdown from "../Common/Dropdown";
 import Button from "../../common/Buttons/Button";
 import Drawer from "../Common/Drawer";
-import EventPagination from "../../Eventpaginations";
 
 import BlogForm from "./BlogForm";
 import { getBlogColumns } from "./BlogColumns";
-import { useDeleteSingleBlog, useFetchAllBlogs, useFetchSingleBlog } from "@/src/hooks/useBlog";
+import { submitBlogForm, useDeleteSingleBlog, useFetchAllBlogs, useFetchSingleBlog } from "@/src/hooks/useBlog";
 import AnimatedReveal from "@/src/animations/AnimatedReveal";
+import { BlogFormValues } from "@/src/utils/validations/FormValidation";
+import BlogPreview from "./PreviewBlog";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createBlog, updateBlog } from "@/src/services/blogApi";
+import { Blog } from "@/src/types/blog";
+import CustomPagination from "../../common/CustomPaginatioin";
+import CustomLoader from "../../common/Loader/CustomLoader";
 
 const BlogTable = () => {
 
-  // ✅ states
   const [search, setSearch] = useState("");
   const [searchField, setSearchField] = useState<"title" | "location" | "category" | "createdAt" | "updatedAt">("title");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editBlog, setEditBlog] = useState<string | null>(null);
+  const [blogId, setBlogId] = useState<string | null>(null);
   const [mode, setMode] = useState<"add" | "edit" | "view">("add");
-
-  // ✅ pagination states
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [previewData, setPreviewData] = useState<BlogFormValues | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(5);
+  const [itemsPerPage] = useState(10);
 
-  // ✅ API hooks
-  const { data: blogData } = useFetchAllBlogs(currentPage, itemsPerPage);
-  const { data: singleBlogData, isLoading: isLoadingBlog } = useFetchSingleBlog(editBlog || undefined);
+  const { data: blogData, isLoading: isAllBlogLoading } = useFetchAllBlogs(currentPage, itemsPerPage);
+  const { data: singleBlogData, isLoading: isLoadingBlog } = useFetchSingleBlog(blogId|| undefined);
   const { mutate: deleteBlog } = useDeleteSingleBlog();
+  const totalPages = blogData?.totalPages || 1;
 
-  console.log(blogData)
-
-  // ✅ handlers
   const handleEdit = useCallback((b: Blog) => {
-    setEditBlog(b.id.toString());
+    setBlogId(b.id.toString());
     setMode("edit");
     setDrawerOpen(true);
   }, []);
-
-  const handleView = useCallback((b: Blog) => {
-    setEditBlog(b.id.toString());
+  const handleView = useCallback((blog: Blog) => {
+    setBlogId(blog.id.toString());
     setMode("view");
+    setPreviewData(blog);
     setDrawerOpen(true);
   }, []);
+
 
   const handleDelete = useCallback(
     (b: Blog) => {
@@ -56,7 +59,6 @@ const BlogTable = () => {
     [deleteBlog]
   );
 
-  // ✅ columns for table
   const columns = useMemo(
     () =>
       getBlogColumns({
@@ -67,7 +69,7 @@ const BlogTable = () => {
     [handleEdit, handleDelete, handleView]
   );
 
-  // ✅ prepare paginated data
+  //  prepare paginated data
   const paginatedData = useMemo(() => {
     if (!blogData?.blogs) return [];
     return blogData.blogs.map((b: any) => ({
@@ -76,7 +78,32 @@ const BlogTable = () => {
     }));
   }, [blogData]);
 
-  const totalPages = blogData?.totalPages || 1;
+
+  const filteredData = useMemo(() => {
+    return paginatedData.filter((blog: Blog) => {
+      const value = blog[searchField];
+      return value?.toString().toLowerCase().includes(search.toLowerCase());
+    });
+  }, [paginatedData, search, searchField]);
+
+  // Mutations
+  const queryClient = useQueryClient();
+
+  const createMutation = useMutation({
+    mutationFn: createBlog,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["blogs"] });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (data: { id: string; values: BlogFormValues }) =>
+      updateBlog(data.id, data.values),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["blogs"] });
+    },
+  });
+
   return (
     <section>
       {/* Top controls */}
@@ -87,9 +114,16 @@ const BlogTable = () => {
             <Dropdown
               options={BlogSearchOptions}
               value={searchField}
-              onChange={setSearchField}
+              onChange={(value) => {
+                setSearchField(value);
+                setTimeout(() => {
+                  searchInputRef.current?.focus();
+                }, 0);
+              }}
+
             />
             <CustomInput
+              ref={searchInputRef}
               placeholder={`Search by ${searchField}...`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -104,7 +138,7 @@ const BlogTable = () => {
               text="Add Blog"
               onClick={() => {
                 setDrawerOpen(true);
-                setEditBlog(null);
+                setBlogId(null);
               }}
               bgColor="bg-lime-green"
               hoverBg="before:bg-primaryColor"
@@ -120,15 +154,18 @@ const BlogTable = () => {
 
 
       {/* Table */}
+      {isAllBlogLoading ? <CustomLoader  /> : ( 
+
       <DataTableWrapper
         columns={columns}
-        data={paginatedData}
+        data={filteredData}
       />
+      )}
 
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-end mt-4">
-          <EventPagination
+          <CustomPagination
             totalPages={totalPages}
             currentPage={currentPage}
             onPageChange={setCurrentPage}
@@ -137,33 +174,58 @@ const BlogTable = () => {
       )}
 
       {/* Drawer */}
-      <Drawer
-        isOpen={drawerOpen}
-        onClose={() => {
-          setDrawerOpen(false);
-          setEditBlog(null);
-          setMode("add");
-        }}
-        title={
-          mode === "edit"
-            ? "Edit Blog"
-            : mode === "view"
-              ? "View Blog"
-              : "Add Blog"
-        }
-        width="450px"
-      >
-        {isLoadingBlog ? (
-          <p>Loading...</p>
-        ) : (
-          <BlogForm
-            initialData={singleBlogData ?? undefined}
-            onClose={() => setDrawerOpen(false)}
-            readOnly={mode === "view"}
-            mode={mode}
-          />
-        )}
-      </Drawer>
+      {drawerOpen && (
+        <Drawer
+          isOpen={drawerOpen}
+          onClose={() => {
+            setDrawerOpen(false);
+            setBlogId(null);
+            setMode("add");
+          }}
+          title={
+            mode === "edit"
+              ? "Edit Blog"
+              : mode === "view"
+                ? "View Blog"
+                : "Add Blog"
+          }
+          mode={mode}
+
+        >
+          {previewData ? (
+            <BlogPreview
+              data={previewData}
+              onBack={() => setPreviewData(null)}
+              onSubmit={() => {
+                submitBlogForm(
+                  { ...previewData, keyPoints: previewData.keyPoints },
+                  singleBlogData,
+                  createMutation,
+                  updateMutation,
+                  () => {
+                    setPreviewData(null);
+                    setDrawerOpen(false);
+                  },
+                  () => { },
+                  () => setDrawerOpen(false)
+                );
+              }}
+            />
+          ) : isLoadingBlog ? (
+           <CustomLoader />
+          ) : (
+            <BlogForm
+              initialData={singleBlogData ?? undefined}
+              onClose={() => setDrawerOpen(false)}
+              mode={mode}
+              onPreview={(data) => setPreviewData(data)}
+              createMutation={createMutation}
+              updateMutation={updateMutation}
+            />
+          )}
+
+        </Drawer>
+      )}
     </section>
   )
 }

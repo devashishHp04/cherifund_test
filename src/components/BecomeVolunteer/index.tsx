@@ -5,6 +5,14 @@ import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Button from "../common/Buttons/Button";
+import { useTranslation } from "react-i18next";
+
+// Import images directly from public/assets
+import becomeVolunteerBg from "../../../public/assets/becomevolunter/becomevolunter.png";
+import volunteerIcon from "../../../public/assets/becomevolunter/icon.png";
+import yellowImage from "../../../public/assets/becomevolunter/yellow_image.png";
+import videoBg from "../../../public/assets/becomevolunter/videobg.png";
+import thumbLg from "../../../public/assets/section2/thumb-lg.png";
 
 const BecomeVolunteer: React.FC = () => {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
@@ -13,7 +21,7 @@ const BecomeVolunteer: React.FC = () => {
   const leftPanelInView = useInView(leftPanelRef, { once: true });
   const rightPanelInView = useInView(rightPanelRef, { once: true });
   const router = useRouter();
-
+  const{t}=useTranslation();
   const openVideoModal = () => setIsVideoModalOpen(true);
   const closeVideoModal = () => setIsVideoModalOpen(false);
   const handleDonateNow = () => router.push("/donate-us");
@@ -28,8 +36,7 @@ const BecomeVolunteer: React.FC = () => {
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
             style={{
-              backgroundImage:
-                "url('/assets/becomevolunter/becomevolunter.png')",
+              backgroundImage: `url(${becomeVolunteerBg.src})`,
             }}
           >
             <div className="absolute inset-0 bg-black/55"></div>
@@ -37,7 +44,7 @@ const BecomeVolunteer: React.FC = () => {
 
           <div
             ref={leftPanelRef}
-            className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4 md:px-6 lg:px-8"
+            className="relative z-10 h-full flex flex-col items-center justify-center text-center py-6 px-4 md:px-6 lg:px-8"
           >
             <motion.div
               className="mb-3 md:mb-4"
@@ -46,7 +53,7 @@ const BecomeVolunteer: React.FC = () => {
               transition={{ duration: 1, ease: "easeOut" }}
             >
               <Image
-                src="/assets/becomevolunter/icon.png"
+                src={volunteerIcon}
                 alt="Hand Heart Icon"
                 width={60}
                 height={60}
@@ -60,7 +67,7 @@ const BecomeVolunteer: React.FC = () => {
               animate={leftPanelInView ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
             >
-              We Give Child A Gift Of A Education
+              {t("We Give Child A Gift Of A Education")}
             </motion.p>
             <motion.h3
               className="text-white text-xl md:text-2xl lg:text-3xl font-bold mb-6 md:mb-8"
@@ -72,7 +79,7 @@ const BecomeVolunteer: React.FC = () => {
               animate={leftPanelInView ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 1, ease: "easeOut", delay: 0.4 }}
             >
-              Become A Volunteer?
+              {t("Become A Volunteer?")}
             </motion.h3>
 
             <motion.div
@@ -95,20 +102,22 @@ const BecomeVolunteer: React.FC = () => {
         </div>
 
         {/* Middle Panel */}
-        <div className="flex-1 relative lg:h-full md:h-[400px] h-[300px] min-h-[200px]">
+        <div className="flex-1 flex items-center justify-center relative lg:h-full md:h-[400px] h-[300px] min-h-[200px]">
           {/* Desktop version with mask */}
           <div className="hidden lg:block">
             <div
-              className="bg-[url('/assets/becomevolunter/yellow_image.png')] bg-center bg-no-repeat w-full h-full absolute lg:!w-[120%] lg:translate-x-[-10%] inset-0 z-10"
-              style={{ backgroundSize: "100% 100%" }}
+              className="bg-center bg-no-repeat w-full h-full absolute lg:!w-[120%] lg:translate-x-[-10%] inset-0 z-10"
+              style={{ 
+                backgroundImage: `url(${yellowImage.src})`,
+                backgroundSize: "100% 100%" 
+              }}
             >
               <div
                 className="absolute inset-0"
                 style={{
                   inset: "0px 5px 0px 5px",
-                  WebkitMaskImage:
-                    "url('/assets/becomevolunter/yellow_image.png')",
-                  maskImage: "url('/assets/becomevolunter/yellow_image.png')",
+                  WebkitMaskImage: `url(${yellowImage.src})`,
+                  maskImage: `url(${yellowImage.src})`,
                   WebkitMaskRepeat: "no-repeat",
                   maskRepeat: "no-repeat",
                   WebkitMaskPosition: "center",
@@ -120,7 +129,7 @@ const BecomeVolunteer: React.FC = () => {
                 <div
                   className="absolute inset-0 bg-cover bg-center bg-no-repeat"
                   style={{
-                    backgroundImage: "url('/assets/becomevolunter/videobg.png')",
+                    backgroundImage: `url(${videoBg.src})`,
                   }}
                 ></div>
               </div>
@@ -132,7 +141,7 @@ const BecomeVolunteer: React.FC = () => {
             <div
               className="absolute inset-0 bg-cover bg-center bg-no-repeat"
               style={{
-                backgroundImage: "url('/assets/becomevolunter/videobg.png')",
+                backgroundImage: `url(${videoBg.src})`,
               }}
             >
               <div className="absolute inset-0 bg-black/55"></div>
@@ -171,14 +180,14 @@ const BecomeVolunteer: React.FC = () => {
         <div className="flex-1 relative lg:h-full md:h-[400px] h-[300px]">
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: "url('/assets/section2/thumb-lg.png')" }}
+            style={{ backgroundImage: `url(${thumbLg.src})` }}
           >
             <div className="absolute inset-0 bg-gradient-to-r from-teal-600 to-transparent"></div>
           </div>
 
           <div
             ref={rightPanelRef}
-            className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4 md:px-6 lg:px-8"
+            className="relative z-10 h-full flex flex-col items-center justify-center text-center py-6 px-4 md:px-6 lg:px-8"
           >
             <motion.div
               className="mb-3 md:mb-4"
@@ -187,7 +196,7 @@ const BecomeVolunteer: React.FC = () => {
               transition={{ duration: 1, ease: "easeOut" }}
             >
               <Image
-                src="/assets/becomevolunter/icon.png"
+                src={volunteerIcon}
                 alt="Hand Heart Icon"
                 width={60}
                 height={60}
@@ -201,7 +210,7 @@ const BecomeVolunteer: React.FC = () => {
               animate={rightPanelInView ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
             >
-              We Give Child A Gift Of A Education
+              {t("We Give Child A Gift Of A Education")}
             </motion.p>
             <motion.h3
               className="text-white text-xl md:text-2xl lg:text-3xl font-bold mb-6 md:mb-8"
@@ -213,7 +222,7 @@ const BecomeVolunteer: React.FC = () => {
               animate={rightPanelInView ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 1, ease: "easeOut", delay: 0.4 }}
             >
-              Make Donation To Us?
+              {t("Make Donation To Us?")}
             </motion.h3>
 
             <motion.div

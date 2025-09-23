@@ -4,24 +4,25 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { FaInstagram } from "react-icons/fa";
 import { motion, useAnimation } from "framer-motion";
+import { photo1, photo2, photo3, photo4, photo5, photo6, photo7, photo8 } from "../../../public/assets";
 
 const images = [
-  "/assets/aboutsection/photo1.png",
-  "/assets/aboutsection/photo2.png",
-  "/assets/aboutsection/photo3.png",
-  "/assets/aboutsection/photo4.png",
-  "/assets/aboutsection/photo5.png",
-  "/assets/aboutsection/photo6.png",
-  "/assets/aboutsection/photo7.png",
-  "/assets/aboutsection/photo8.png",
-  "/assets/aboutsection/photo1.png",
-  "/assets/aboutsection/photo2.png",
-  "/assets/aboutsection/photo3.png",
-  "/assets/aboutsection/photo4.png",
-  "/assets/aboutsection/photo5.png",
-  "/assets/aboutsection/photo6.png",
-  "/assets/aboutsection/photo7.png",
-  "/assets/aboutsection/photo8.png",
+  photo1,
+  photo2,
+  photo3,
+  photo4,
+  photo5,
+  photo6,
+  photo7,
+  photo8,
+  photo1,
+  photo2,
+  photo3,
+  photo4,
+  photo5,
+  photo6,
+  photo7,
+  photo8,
 ];
 
 export default function ScrollImgSection() {
@@ -85,10 +86,10 @@ export default function ScrollImgSection() {
                         scale: 1,
                         opacity: 1,
                         backgroundColor:
-                          iconHover === idx ? "#ffffff" : "#facc15",
+                          iconHover === idx ? "#ffffff" : "#ffc107",
                         color: iconHover === idx ? "#000000" : "#000000",
                       }
-                    : { scale: 0, opacity: 0, backgroundColor: "#facc15", color: "#000000" }
+                    : { scale: 0, opacity: 0, backgroundColor: "#ffc107", color: "#000000" }
                 }
                 transition={{ duration: 0.3, ease: "easeOut" }}
                 className="p-3 rounded-full text-3xl shadow-lg flex items-center justify-center pointer-events-auto"
